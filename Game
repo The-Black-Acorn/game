@@ -1,0 +1,1369 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>North Penn English Imposter Game</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -webkit-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #1d2a5a 0%, #2a3f6b 50%, #1d2a5a 100%);
+            color: #ffffff;
+            min-height: 100%;
+            overflow-x: hidden;
+        }
+
+        html {
+            height: 100%;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .game-title {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #a6c6e1;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 30px rgba(166, 198, 225, 0.3);
+        }
+
+        .instructions {
+            font-size: 1.2rem;
+            color: #e2e8f0;
+            margin-bottom: 2rem;
+        }
+
+        .game-area {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .word-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .word-card {
+            background: linear-gradient(135deg, #a6c6e1 0%, #8bb3d9 100%);
+            border: none;
+            border-radius: 15px;
+            padding: 1.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1d2a5a;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .word-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .word-card.selected {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            transform: scale(1.05);
+        }
+
+        .word-card.correct {
+            background: linear-gradient(135deg, #00b894 0%, #00a085 100%);
+            animation: pulse 0.6s ease-in-out;
+        }
+
+        .word-card.incorrect {
+            background: linear-gradient(135deg, #ff7675 0%, #d63031 100%);
+            animation: shake 0.6s ease-in-out;
+        }
+
+        .word-card-large {
+            background: linear-gradient(135deg, #a6c6e1 0%, #8bb3d9 100%);
+            border-radius: 15px;
+            padding: 2rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1d2a5a;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            margin: 1rem 0;
+        }
+
+        .word-card-large:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .word-card-large.revealed {
+            background: linear-gradient(135deg, #1d2a5a 0%, #2a3f6b 100%);
+            color: #a6c6e1;
+        }
+
+        .player-setup {
+            margin-bottom: 2rem;
+        }
+
+        .player-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .player-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .player-name {
+            font-weight: 600;
+            color: #a6c6e1;
+        }
+
+        .game-status {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .status-item {
+            text-align: center;
+        }
+
+        .status-label {
+            display: block;
+            font-size: 0.9rem;
+            color: #e2e8f0;
+            margin-bottom: 0.25rem;
+        }
+
+        .status-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #a6c6e1;
+        }
+
+        .word-display {
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .secret-word h3 {
+            color: #a6c6e1;
+            margin-bottom: 1rem;
+        }
+
+        .hint-section {
+            margin: 2rem 0;
+        }
+
+        .hint-section h3 {
+            color: #a6c6e1;
+            margin-bottom: 1rem;
+        }
+
+        .hints-display {
+            margin: 2rem 0;
+        }
+
+        .hints-display h3 {
+            color: #a6c6e1;
+            margin-bottom: 1rem;
+        }
+
+        .hints-list {
+            display: grid;
+            gap: 0.5rem;
+        }
+
+        .hint-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .hint-text {
+            flex: 1;
+        }
+
+        .hint-player {
+            font-size: 0.9rem;
+            color: #a6c6e1;
+            font-weight: 600;
+        }
+
+        .voting-section {
+            margin: 2rem 0;
+        }
+
+        .voting-section h3 {
+            color: #a6c6e1;
+            margin-bottom: 1rem;
+        }
+
+        .player-vote-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .vote-btn {
+            background: linear-gradient(135deg, #a6c6e1 0%, #8bb3d9 100%);
+            color: #1d2a5a;
+            border: none;
+            border-radius: 10px;
+            padding: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .vote-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .vote-btn.voted {
+            background: linear-gradient(135deg, #1d2a5a 0%, #2a3f6b 100%);
+            color: #a6c6e1;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .game-controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #a6c6e1 0%, #8bb3d9 100%);
+            color: #1d2a5a;
+            border: none;
+            border-radius: 25px;
+            padding: 0.75rem 2rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(166, 198, 225, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(166, 198, 225, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #a6c6e1;
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            color: #e2e8f0;
+        }
+
+        .word-management {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #a6c6e1;
+            margin-bottom: 1rem;
+        }
+
+        .add-word-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-input {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            padding: 0.75rem;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .form-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .word-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .word-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .word-info {
+            flex: 1;
+        }
+
+        .word-text {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .word-category {
+            font-size: 0.8rem;
+            color: #a6c6e1;
+        }
+
+        .delete-btn {
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .delete-btn:hover {
+            background: #ff3742;
+        }
+
+        .bulk-import-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .bulk-form {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        .bulk-textarea {
+            resize: vertical;
+            min-height: 200px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .bulk-controls {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .bulk-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-direction: column;
+        }
+
+        .bulk-buttons .btn {
+            width: 100%;
+            justify-self: stretch;
+        }
+
+        .feedback {
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 1rem 0;
+            min-height: 1.5rem;
+        }
+
+        .loading {
+            text-align: center;
+            color: #a6c6e1;
+            font-size: 1.1rem;
+        }
+
+        .round-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .round-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .round-btn.selected {
+            background: linear-gradient(135deg, #a6c6e1 0%, #8bb3d9 100%);
+            color: #1d2a5a;
+            border-color: #a6c6e1;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .game-title {
+                font-size: 2rem;
+            }
+
+            .add-word-form {
+                grid-template-columns: 1fr;
+            }
+
+            .word-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+
+            .bulk-form {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .bulk-buttons {
+                flex-direction: row;
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <main class="container">
+   <header class="header">
+    <h1 class="game-title" id="gameTitle">North Penn English Imposter Game</h1>
+    <p class="instructions" id="instructionsText">Find the word that doesn't belong with the others!</p>
+   </header><!-- Game Setup Phase -->
+   <div class="game-area" id="setupArea">
+    <div class="section-title">
+     Game Setup
+    </div>
+    <div class="player-setup">
+     <div class="add-word-form"><input type="text" class="form-input" id="playerNameInput" placeholder="Enter player name" required> <button class="btn" onclick="addPlayer()">Add Player</button>
+     </div>
+     <div class="player-list" id="playerList"><!-- Players will be listed here -->
+     </div><!-- Round Selection -->
+     <div style="margin: 2rem 0;">
+      <h3 style="color: #a6c6e1; margin-bottom: 1rem;">Number of Rounds:</h3>
+      <div class="round-selection" style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;"><button class="round-btn selected" onclick="selectRounds(1)" data-rounds="1">1 Round</button> <button class="round-btn" onclick="selectRounds(2)" data-rounds="2">2 Rounds</button> <button class="round-btn" onclick="selectRounds(3)" data-rounds="3">3 Rounds</button> <button class="round-btn" onclick="selectRounds(4)" data-rounds="4">4 Rounds</button> <button class="round-btn" onclick="selectRounds(5)" data-rounds="5">5 Rounds</button>
+      </div>
+     </div>
+     <div class="game-controls" style="margin-top: 2rem;"><button class="btn" id="startGameBtn" onclick="startGame()" disabled>Start Game (Need 3+ players)</button>
+     </div>
+    </div>
+   </div><!-- Game Playing Phase -->
+   <div class="game-area" id="gameArea" style="display: none;">
+    <div class="game-status">
+     <div class="status-item"><span class="status-label">Round:</span> <span class="status-value" id="roundDisplay">1 of 1</span>
+     </div>
+     <div class="status-item"><span class="status-label">Phase:</span> <span class="status-value" id="gamePhase">Setup</span>
+     </div>
+     <div class="status-item"><span class="status-label">Current Player:</span> <span class="status-value" id="currentPlayer">-</span>
+     </div>
+    </div><!-- Word Display -->
+    <div class="word-display" id="wordDisplay" style="display: none;">
+     <div class="secret-word">
+      <h3>Your Word:</h3>
+      <div class="word-card-large" id="playerWord">
+       Click to reveal
+      </div>
+     </div>
+    </div><!-- Hint Input -->
+    <div class="hint-section" id="hintSection" style="display: none;">
+     <h3>Give a hint about your word (without saying it!):</h3>
+     <div class="add-word-form"><input type="text" class="form-input" id="hintInput" placeholder="Enter your hint..." required> <button class="btn" onclick="submitHint()">Submit Hint</button>
+     </div>
+    </div><!-- Hints Display -->
+    <div class="hints-display" id="hintsDisplay">
+     <h3>Hints Given:</h3>
+     <div class="hints-list" id="hintsList"><!-- Hints will appear here -->
+     </div>
+    </div><!-- Voting Section -->
+    <div class="voting-section" id="votingSection" style="display: none;">
+     <h3>Vote for who you think is the imposter:</h3>
+     <div class="player-vote-grid" id="voteGrid"><!-- Voting buttons will appear here -->
+     </div><button class="btn" id="revealBtn" onclick="revealResults()" style="display: none;">Reveal Results</button>
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <div class="game-controls"><button class="btn" onclick="resetGame()">New Game</button> <button class="btn" id="nextPhaseBtn" onclick="nextPhase()" style="display: none;">Next Phase</button>
+    </div>
+   </div>
+   <div class="word-management">
+    <h2 class="section-title">Word Bank Management</h2><!-- Single Word Form -->
+    <form class="add-word-form" id="addWordForm"><input type="text" class="form-input" id="wordInput" placeholder="Enter word" required> <input type="text" class="form-input" id="categoryInput" placeholder="Category (e.g., Characters, Themes)" required> <button type="submit" class="btn" id="addWordBtn">Add New Word</button>
+    </form><!-- Bulk Import Section -->
+    <div class="bulk-import-section" style="margin-top: 2rem;">
+     <h3 class="section-title" style="font-size: 1.2rem;">Bulk Import Words</h3>
+     <p style="color: #e2e8f0; margin-bottom: 1rem; font-size: 0.9rem;">Paste multiple words, one per line. Format: "Word, Category" or just "Word" (will use default category)</p>
+     <div class="bulk-form"><textarea class="form-input bulk-textarea" id="bulkWordsInput" placeholder="Example:
+Gatsby, Characters
+American Dream, Themes
+West Egg, Settings
+Extravagant, Mood" rows="8"></textarea>
+      <div class="bulk-controls"><input type="text" class="form-input" id="defaultCategoryInput" placeholder="Default category (optional)" style="margin-bottom: 1rem;">
+       <div class="bulk-buttons"><button type="button" class="btn" id="bulkImportBtn" onclick="bulkImportWords()">Import Words</button> <button type="button" class="btn" id="clearBulkBtn" onclick="clearBulkInput()" style="background: #ff4757; color: white;">Clear</button>
+       </div>
+      </div>
+     </div>
+    </div>
+    <div class="loading" id="loadingIndicator" style="display: none;">
+     Loading...
+    </div>
+    <div class="word-list" id="wordList"><!-- Word list will be populated here -->
+    </div>
+   </div>
+  </main>
+  <script>
+        // Configuration object
+        const defaultConfig = {
+            game_title: "North Penn English Imposter Game",
+            instructions_text: "One player is the imposter - can you find them?",
+            add_word_label: "Add New Word"
+        };
+
+        // Game state
+        let gameState = {
+            words: [],
+            currentWord: null,
+            gameActive: false,
+            gamePhase: 'setup', // 'setup', 'playing', 'voting', 'reveal'
+            players: [],
+            imposterIndex: -1,
+            currentPlayerIndex: 0,
+            hints: [],
+            votes: {},
+            roundNumber: 1,
+            totalRounds: 1,
+            roundScores: []
+        };
+
+        // Comprehensive Great Gatsby word bank
+        const sampleWords = [
+            // Characters & People
+            { word: "Gatsby", category: "Characters & People" },
+            { word: "Daisy", category: "Characters & People" },
+            { word: "Tom", category: "Characters & People" },
+            { word: "Nick", category: "Characters & People" },
+            { word: "Jordan", category: "Characters & People" },
+            { word: "Myrtle", category: "Characters & People" },
+            { word: "Wilson", category: "Characters & People" },
+            { word: "Wolfsheim", category: "Characters & People" },
+            { word: "Buchanan", category: "Characters & People" },
+            { word: "Carraway", category: "Characters & People" },
+            
+            // Settings & Places
+            { word: "West Egg", category: "Settings & Places" },
+            { word: "East Egg", category: "Settings & Places" },
+            { word: "Valley of Ashes", category: "Settings & Places" },
+            { word: "New York", category: "Settings & Places" },
+            { word: "Mansion", category: "Settings & Places" },
+            { word: "Garage", category: "Settings & Places" },
+            { word: "Party", category: "Settings & Places" },
+            { word: "Dock", category: "Settings & Places" },
+            { word: "Green Light", category: "Settings & Places" },
+            { word: "Gatsby's Car", category: "Settings & Places" },
+            
+            // Themes & Symbols
+            { word: "American Dream", category: "Themes & Symbols" },
+            { word: "Wealth", category: "Themes & Symbols" },
+            { word: "Corruption", category: "Themes & Symbols" },
+            { word: "Illusion", category: "Themes & Symbols" },
+            { word: "Love", category: "Themes & Symbols" },
+            { word: "Jealousy", category: "Themes & Symbols" },
+            { word: "Class", category: "Themes & Symbols" },
+            { word: "Morality", category: "Themes & Symbols" },
+            { word: "Hope", category: "Themes & Symbols" },
+            { word: "Identity", category: "Themes & Symbols" },
+            
+            // Objects & Imagery
+            { word: "Eyes of Doctor T. J. Eckleburg", category: "Objects & Imagery" },
+            { word: "Champagne", category: "Objects & Imagery" },
+            { word: "Jazz", category: "Objects & Imagery" },
+            { word: "Gold", category: "Objects & Imagery" },
+            { word: "Roses", category: "Objects & Imagery" },
+            { word: "Rumors", category: "Objects & Imagery" },
+            { word: "Invitation", category: "Objects & Imagery" },
+            { word: "Telephone", category: "Objects & Imagery" },
+            { word: "Rain", category: "Objects & Imagery" },
+            { word: "Suit", category: "Objects & Imagery" },
+            
+            // Mood & Tone Words
+            { word: "Extravagant", category: "Mood & Tone Words" },
+            { word: "Superficial", category: "Mood & Tone Words" },
+            { word: "Mysterious", category: "Mood & Tone Words" },
+            { word: "Tragic", category: "Mood & Tone Words" },
+            { word: "Nostalgic", category: "Mood & Tone Words" },
+            { word: "Reckless", category: "Mood & Tone Words" },
+            { word: "Envious", category: "Mood & Tone Words" },
+            { word: "Romantic", category: "Mood & Tone Words" },
+            { word: "Hollow", category: "Mood & Tone Words" },
+            { word: "Decadent", category: "Mood & Tone Words" }
+        ];
+
+        // Data SDK handler
+        const dataHandler = {
+            onDataChanged(data) {
+                gameState.words = data || [];
+                renderWordList();
+                
+                // If no words exist, add sample words
+                if (gameState.words.length === 0) {
+                    addSampleWords();
+                }
+            }
+        };
+
+        // Initialize SDK and game
+        async function initializeGame() {
+            if (window.dataSdk) {
+                const result = await window.dataSdk.init(dataHandler);
+                if (!result.isOk) {
+                    console.error("Failed to initialize data SDK");
+                }
+            }
+
+            if (window.elementSdk) {
+                await window.elementSdk.init({
+                    defaultConfig,
+                    onConfigChange: async (config) => {
+                        document.getElementById('gameTitle').textContent = config.game_title || defaultConfig.game_title;
+                        document.getElementById('instructionsText').textContent = config.instructions_text || defaultConfig.instructions_text;
+                        document.getElementById('addWordBtn').textContent = config.add_word_label || defaultConfig.add_word_label;
+                    },
+                    mapToCapabilities: (config) => ({
+                        recolorables: [
+                            {
+                                get: () => config.primary_color || "#ffd700",
+                                set: (value) => {
+                                    config.primary_color = value;
+                                    window.elementSdk.setConfig({ primary_color: value });
+                                }
+                            },
+                            {
+                                get: () => config.background_color || "#1a1a2e",
+                                set: (value) => {
+                                    config.background_color = value;
+                                    window.elementSdk.setConfig({ background_color: value });
+                                }
+                            },
+                            {
+                                get: () => config.card_color || "#667eea",
+                                set: (value) => {
+                                    config.card_color = value;
+                                    window.elementSdk.setConfig({ card_color: value });
+                                }
+                            }
+                        ],
+                        borderables: [],
+                        fontEditable: {
+                            get: () => config.font_family || "Inter",
+                            set: (value) => {
+                                config.font_family = value;
+                                window.elementSdk.setConfig({ font_family: value });
+                            }
+                        },
+                        fontSizeable: {
+                            get: () => config.font_size || 16,
+                            set: (value) => {
+                                config.font_size = value;
+                                window.elementSdk.setConfig({ font_size: value });
+                            }
+                        }
+                    }),
+                    mapToEditPanelValues: (config) => new Map([
+                        ["game_title", config.game_title || defaultConfig.game_title],
+                        ["instructions_text", config.instructions_text || defaultConfig.instructions_text],
+                        ["add_word_label", config.add_word_label || defaultConfig.add_word_label]
+                    ])
+                });
+            }
+        }
+
+        // Add sample words if database is empty
+        async function addSampleWords() {
+            if (!window.dataSdk) return;
+            
+            for (const wordData of sampleWords) {
+                const wordWithTimestamp = {
+                    ...wordData,
+                    created_at: new Date().toISOString()
+                };
+                await window.dataSdk.create(wordWithTimestamp);
+            }
+        }
+
+        // Add new word
+        async function addWord(event) {
+            event.preventDefault();
+            
+            if (gameState.words.length >= 999) {
+                document.getElementById('feedback').textContent = "Maximum limit of 999 words reached. Please delete some words first.";
+                document.getElementById('feedback').style.color = "#ff4757";
+                return;
+            }
+
+            const wordInput = document.getElementById('wordInput');
+            const categoryInput = document.getElementById('categoryInput');
+            const addBtn = document.getElementById('addWordBtn');
+            
+            if (!wordInput.value.trim() || !categoryInput.value.trim()) return;
+
+            // Show loading state
+            addBtn.disabled = true;
+            addBtn.textContent = "Adding...";
+            document.getElementById('loadingIndicator').style.display = 'block';
+
+            const wordData = {
+                word: wordInput.value.trim(),
+                category: categoryInput.value.trim(),
+                created_at: new Date().toISOString()
+            };
+
+            if (window.dataSdk) {
+                const result = await window.dataSdk.create(wordData);
+                if (result.isOk) {
+                    wordInput.value = '';
+                    categoryInput.value = '';
+                    document.getElementById('feedback').textContent = "Word added successfully!";
+                    document.getElementById('feedback').style.color = "#00b894";
+                } else {
+                    document.getElementById('feedback').textContent = "Failed to add word. Please try again.";
+                    document.getElementById('feedback').style.color = "#ff4757";
+                }
+            }
+
+            // Hide loading state
+            addBtn.disabled = false;
+            addBtn.textContent = window.elementSdk?.config?.add_word_label || defaultConfig.add_word_label;
+            document.getElementById('loadingIndicator').style.display = 'none';
+        }
+
+        // Delete word
+        async function deleteWord(word) {
+            const deleteBtn = event.target;
+            deleteBtn.disabled = true;
+            deleteBtn.textContent = "...";
+
+            if (window.dataSdk) {
+                const result = await window.dataSdk.delete(word);
+                if (!result.isOk) {
+                    document.getElementById('feedback').textContent = "Failed to delete word. Please try again.";
+                    document.getElementById('feedback').style.color = "#ff4757";
+                    deleteBtn.disabled = false;
+                    deleteBtn.textContent = "×";
+                }
+            }
+        }
+
+        // Render word list
+        function renderWordList() {
+            const wordList = document.getElementById('wordList');
+            wordList.innerHTML = '';
+
+            gameState.words.forEach(word => {
+                const wordItem = document.createElement('div');
+                wordItem.className = 'word-item';
+                wordItem.innerHTML = `
+                    <div class="word-info">
+                        <div class="word-text">${word.word}</div>
+                        <div class="word-category">${word.category}</div>
+                    </div>
+                    <button class="delete-btn" onclick="deleteWord(arguments[0])" data-word='${JSON.stringify(word)}'>×</button>
+                `;
+                
+                // Fix the delete button event
+                const deleteBtn = wordItem.querySelector('.delete-btn');
+                deleteBtn.onclick = () => deleteWord(word);
+                
+                wordList.appendChild(wordItem);
+            });
+        }
+
+        // Select number of rounds
+        function selectRounds(rounds) {
+            gameState.totalRounds = rounds;
+            
+            // Update button selection
+            document.querySelectorAll('.round-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+            
+            document.getElementById('feedback').textContent = `Selected ${rounds} round${rounds > 1 ? 's' : ''}!`;
+            document.getElementById('feedback').style.color = "#00b894";
+        }
+
+        // Add player
+        function addPlayer() {
+            const playerInput = document.getElementById('playerNameInput');
+            const playerName = playerInput.value.trim();
+            
+            if (!playerName) return;
+            
+            if (gameState.players.find(p => p.name === playerName)) {
+                document.getElementById('feedback').textContent = "Player name already exists!";
+                document.getElementById('feedback').style.color = "#ff4757";
+                return;
+            }
+            
+            gameState.players.push({ name: playerName, hasVoted: false });
+            playerInput.value = '';
+            
+            renderPlayerList();
+            updateStartButton();
+            
+            document.getElementById('feedback').textContent = `${playerName} added to the game!`;
+            document.getElementById('feedback').style.color = "#00b894";
+        }
+
+        // Remove player
+        function removePlayer(index) {
+            gameState.players.splice(index, 1);
+            renderPlayerList();
+            updateStartButton();
+        }
+
+        // Render player list
+        function renderPlayerList() {
+            const playerList = document.getElementById('playerList');
+            playerList.innerHTML = '';
+
+            gameState.players.forEach((player, index) => {
+                const playerItem = document.createElement('div');
+                playerItem.className = 'player-item';
+                playerItem.innerHTML = `
+                    <div class="player-name">${player.name}</div>
+                    <button class="delete-btn" onclick="removePlayer(${index})">×</button>
+                `;
+                playerList.appendChild(playerItem);
+            });
+        }
+
+        // Update start button
+        function updateStartButton() {
+            const startBtn = document.getElementById('startGameBtn');
+            if (gameState.players.length >= 3) {
+                startBtn.disabled = false;
+                startBtn.textContent = `Start Game (${gameState.players.length} players)`;
+            } else {
+                startBtn.disabled = true;
+                startBtn.textContent = `Start Game (Need ${3 - gameState.players.length} more players)`;
+            }
+        }
+
+        // Start game
+        function startGame() {
+            if (gameState.players.length < 3) return;
+            if (gameState.words.length < 1) {
+                document.getElementById('feedback').textContent = "You need at least 1 word to play. Add words to your word bank!";
+                document.getElementById('feedback').style.color = "#ff4757";
+                return;
+            }
+
+            // Pick random word and imposter
+            gameState.currentWord = gameState.words[Math.floor(Math.random() * gameState.words.length)];
+            gameState.imposterIndex = Math.floor(Math.random() * gameState.players.length);
+            gameState.gamePhase = 'reveal';
+            gameState.gameActive = true;
+            gameState.currentPlayerIndex = 0;
+            gameState.hints = [];
+            gameState.votes = {};
+
+            // Hide setup, show game
+            document.getElementById('setupArea').style.display = 'none';
+            document.getElementById('gameArea').style.display = 'block';
+
+            updateGameStatus();
+            showWordReveal();
+        }
+
+        // Show word reveal
+        function showWordReveal() {
+            document.getElementById('wordDisplay').style.display = 'block';
+            document.getElementById('hintSection').style.display = 'none';
+            document.getElementById('votingSection').style.display = 'none';
+            
+            const playerWord = document.getElementById('playerWord');
+            playerWord.textContent = 'Click to reveal your word';
+            playerWord.classList.remove('revealed');
+            playerWord.onclick = revealWord;
+            
+            document.getElementById('feedback').textContent = `${gameState.players[gameState.currentPlayerIndex].name}, click to see your word!`;
+            document.getElementById('feedback').style.color = "#a6c6e1";
+        }
+
+        // Reveal word
+        function revealWord() {
+            const playerWord = document.getElementById('playerWord');
+            const isImposter = gameState.currentPlayerIndex === gameState.imposterIndex;
+            
+            if (isImposter) {
+                playerWord.textContent = "You are the IMPOSTER! You don't know the word.";
+                playerWord.style.background = "linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%)";
+            } else {
+                playerWord.textContent = gameState.currentWord.word;
+                playerWord.classList.add('revealed');
+            }
+            
+            playerWord.onclick = null;
+            
+            setTimeout(() => {
+                document.getElementById('nextPhaseBtn').style.display = 'inline-block';
+                document.getElementById('nextPhaseBtn').textContent = 'Next Player';
+            }, 2000);
+        }
+
+        // Next phase
+        function nextPhase() {
+            if (gameState.gamePhase === 'reveal') {
+                gameState.currentPlayerIndex++;
+                
+                if (gameState.currentPlayerIndex < gameState.players.length) {
+                    showWordReveal();
+                } else {
+                    // All players have seen their words, start hint phase
+                    gameState.gamePhase = 'hints';
+                    gameState.currentPlayerIndex = 0;
+                    showHintPhase();
+                }
+            } else if (gameState.gamePhase === 'hints') {
+                gameState.currentPlayerIndex++;
+                
+                if (gameState.currentPlayerIndex < gameState.players.length) {
+                    showHintPhase();
+                } else {
+                    // All players have given hints, start voting
+                    gameState.gamePhase = 'voting';
+                    showVotingPhase();
+                }
+            }
+            
+            document.getElementById('nextPhaseBtn').style.display = 'none';
+            updateGameStatus();
+        }
+
+        // Show hint phase
+        function showHintPhase() {
+            document.getElementById('wordDisplay').style.display = 'none';
+            document.getElementById('hintSection').style.display = 'block';
+            document.getElementById('votingSection').style.display = 'none';
+            
+            document.getElementById('hintInput').value = '';
+            document.getElementById('feedback').textContent = `${gameState.players[gameState.currentPlayerIndex].name}, give a hint about your word!`;
+            document.getElementById('feedback').style.color = "#a6c6e1";
+            
+            renderHints();
+        }
+
+        // Submit hint
+        function submitHint() {
+            const hintInput = document.getElementById('hintInput');
+            const hint = hintInput.value.trim();
+            
+            if (!hint) return;
+            
+            gameState.hints.push({
+                player: gameState.players[gameState.currentPlayerIndex].name,
+                hint: hint
+            });
+            
+            hintInput.value = '';
+            renderHints();
+            
+            document.getElementById('nextPhaseBtn').style.display = 'inline-block';
+            document.getElementById('nextPhaseBtn').textContent = 'Next Player';
+            document.getElementById('feedback').textContent = "Hint submitted! Click Next Player when ready.";
+            document.getElementById('feedback').style.color = "#00b894";
+        }
+
+        // Render hints
+        function renderHints() {
+            const hintsList = document.getElementById('hintsList');
+            hintsList.innerHTML = '';
+            
+            gameState.hints.forEach(hint => {
+                const hintItem = document.createElement('div');
+                hintItem.className = 'hint-item';
+                hintItem.innerHTML = `
+                    <div class="hint-text">"${hint.hint}"</div>
+                    <div class="hint-player">- ${hint.player}</div>
+                `;
+                hintsList.appendChild(hintItem);
+            });
+        }
+
+        // Show voting phase
+        function showVotingPhase() {
+            document.getElementById('wordDisplay').style.display = 'none';
+            document.getElementById('hintSection').style.display = 'none';
+            document.getElementById('votingSection').style.display = 'block';
+            
+            renderVoteButtons();
+            
+            document.getElementById('feedback').textContent = "Everyone vote for who you think is the imposter!";
+            document.getElementById('feedback').style.color = "#a6c6e1";
+        }
+
+        // Render vote buttons
+        function renderVoteButtons() {
+            const voteGrid = document.getElementById('voteGrid');
+            voteGrid.innerHTML = '';
+            
+            gameState.players.forEach((player, index) => {
+                const voteBtn = document.createElement('button');
+                voteBtn.className = 'vote-btn';
+                voteBtn.textContent = player.name;
+                voteBtn.onclick = () => vote(index);
+                voteGrid.appendChild(voteBtn);
+            });
+        }
+
+        // Vote for player
+        function vote(playerIndex) {
+            // Simple voting - just highlight the choice
+            document.querySelectorAll('.vote-btn').forEach(btn => btn.classList.remove('voted'));
+            event.target.classList.add('voted');
+            
+            document.getElementById('revealBtn').style.display = 'inline-block';
+        }
+
+        // Reveal results
+        function revealResults() {
+            const imposterName = gameState.players[gameState.imposterIndex].name;
+            const actualWord = gameState.currentWord.word;
+            
+            // Store round results
+            gameState.roundScores.push({
+                round: gameState.roundNumber,
+                imposter: imposterName,
+                word: actualWord,
+                category: gameState.currentWord.category
+            });
+            
+            let feedbackHTML = `
+                <div style="font-size: 1.5rem; margin-bottom: 1rem;">
+                    <strong>${imposterName}</strong> was the imposter!
+                </div>
+                <div>
+                    The secret word was: <strong>${actualWord}</strong>
+                </div>
+                <div style="margin-top: 1rem;">
+                    Category: <em>${gameState.currentWord.category}</em>
+                </div>
+            `;
+            
+            // Check if there are more rounds
+            if (gameState.roundNumber < gameState.totalRounds) {
+                feedbackHTML += `
+                    <div style="margin-top: 2rem; padding: 1rem; background: rgba(255, 215, 0, 0.1); border-radius: 10px;">
+                        <strong>Round ${gameState.roundNumber} Complete!</strong><br>
+                        Ready for Round ${gameState.roundNumber + 1}?
+                    </div>
+                `;
+                
+                // Show next round button
+                setTimeout(() => {
+                    const nextRoundBtn = document.createElement('button');
+                    nextRoundBtn.className = 'btn';
+                    nextRoundBtn.textContent = `Start Round ${gameState.roundNumber + 1}`;
+                    nextRoundBtn.onclick = startNextRound;
+                    nextRoundBtn.style.marginTop = '1rem';
+                    
+                    const gameControls = document.querySelector('#gameArea .game-controls');
+                    gameControls.insertBefore(nextRoundBtn, gameControls.firstChild);
+                }, 1000);
+            } else {
+                // Game completely finished
+                feedbackHTML += `
+                    <div style="margin-top: 2rem; padding: 1rem; background: rgba(0, 184, 148, 0.2); border-radius: 10px;">
+                        <strong>🎉 Game Complete! 🎉</strong><br>
+                        All ${gameState.totalRounds} rounds finished!
+                    </div>
+                `;
+                
+                // Show game summary
+                setTimeout(() => {
+                    showGameSummary();
+                }, 2000);
+            }
+            
+            document.getElementById('feedback').innerHTML = feedbackHTML;
+            document.getElementById('feedback').style.color = "#a6c6e1";
+            
+            document.getElementById('revealBtn').style.display = 'none';
+        }
+
+        // Start next round
+        function startNextRound() {
+            // Remove the next round button
+            event.target.remove();
+            
+            // Increment round number
+            gameState.roundNumber++;
+            
+            // Reset round-specific state
+            gameState.gamePhase = 'reveal';
+            gameState.currentPlayerIndex = 0;
+            gameState.hints = [];
+            gameState.votes = {};
+            
+            // Pick new random word and imposter
+            gameState.currentWord = gameState.words[Math.floor(Math.random() * gameState.words.length)];
+            gameState.imposterIndex = Math.floor(Math.random() * gameState.players.length);
+            
+            updateGameStatus();
+            showWordReveal();
+        }
+
+        // Show game summary
+        function showGameSummary() {
+            let summaryHTML = `
+                <div style="background: rgba(255, 255, 255, 0.1); border-radius: 15px; padding: 2rem; margin: 2rem 0;">
+                    <h3 style="color: #a6c6e1; margin-bottom: 1.5rem; text-align: center;">🏆 Game Summary 🏆</h3>
+            `;
+            
+            gameState.roundScores.forEach((round, index) => {
+                summaryHTML += `
+                    <div style="background: rgba(0, 0, 0, 0.2); border-radius: 10px; padding: 1rem; margin-bottom: 1rem;">
+                        <strong>Round ${round.round}:</strong><br>
+                        Imposter: <span style="color: #ff6b6b;">${round.imposter}</span><br>
+                        Word: <span style="color: #a6c6e1;">${round.word}</span> (${round.category})
+                    </div>
+                `;
+            });
+            
+            summaryHTML += `</div>`;
+            
+            document.getElementById('feedback').innerHTML = summaryHTML;
+        }
+
+        // Reset game
+        function resetGame() {
+            gameState.players = [];
+            gameState.gamePhase = 'setup';
+            gameState.gameActive = false;
+            gameState.currentPlayerIndex = 0;
+            gameState.hints = [];
+            gameState.votes = {};
+            gameState.roundNumber = 1;
+            gameState.totalRounds = 1;
+            gameState.roundScores = [];
+            
+            // Reset round selection to 1
+            document.querySelectorAll('.round-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            document.querySelector('[data-rounds="1"]').classList.add('selected');
+            
+            document.getElementById('setupArea').style.display = 'block';
+            document.getElementById('gameArea').style.display = 'none';
+            
+            renderPlayerList();
+            updateStartButton();
+            
+            document.getElementById('feedback').textContent = "";
+        }
+
+        // Update game status
+        function updateGameStatus() {
+            document.getElementById('roundDisplay').textContent = `${gameState.roundNumber} of ${gameState.totalRounds}`;
+            document.getElementById('gamePhase').textContent = gameState.gamePhase.charAt(0).toUpperCase() + gameState.gamePhase.slice(1);
+            document.getElementById('currentPlayer').textContent = gameState.players[gameState.currentPlayerIndex]?.name || '-';
+        }
+
+        // Bulk import words
+        async function bulkImportWords() {
+            const bulkInput = document.getElementById('bulkWordsInput');
+            const defaultCategory = document.getElementById('defaultCategoryInput').value.trim() || 'Uncategorized';
+            const bulkBtn = document.getElementById('bulkImportBtn');
+            
+            const lines = bulkInput.value.trim().split('\n').filter(line => line.trim());
+            
+            if (lines.length === 0) {
+                document.getElementById('feedback').textContent = "Please enter some words to import.";
+                document.getElementById('feedback').style.color = "#ff4757";
+                return;
+            }
+
+            // Check if adding these words would exceed the limit
+            if (gameState.words.length + lines.length > 999) {
+                document.getElementById('feedback').textContent = `Cannot import ${lines.length} words. Would exceed limit of 999 words (currently have ${gameState.words.length}).`;
+                document.getElementById('feedback').style.color = "#ff4757";
+                return;
+            }
+
+            // Show loading state
+            bulkBtn.disabled = true;
+            bulkBtn.textContent = "Importing...";
+            document.getElementById('loadingIndicator').style.display = 'block';
+
+            let successCount = 0;
+            let errorCount = 0;
+
+            for (const line of lines) {
+                const trimmedLine = line.trim();
+                if (!trimmedLine) continue;
+
+                let word, category;
+                
+                // Check if line contains a comma (word, category format)
+                if (trimmedLine.includes(',')) {
+                    const parts = trimmedLine.split(',').map(part => part.trim());
+                    word = parts[0];
+                    category = parts[1] || defaultCategory;
+                } else {
+                    // Just a word, use default category
+                    word = trimmedLine;
+                    category = defaultCategory;
+                }
+
+                if (!word) continue;
+
+                // Check for duplicates
+                const existingWord = gameState.words.find(w => 
+                    w.word.toLowerCase() === word.toLowerCase() && 
+                    w.category.toLowerCase() === category.toLowerCase()
+                );
+                
+                if (existingWord) {
+                    errorCount++;
+                    continue;
+                }
+
+                const wordData = {
+                    word: word,
+                    category: category,
+                    created_at: new Date().toISOString()
+                };
+
+                if (window.dataSdk) {
+                    const result = await window.dataSdk.create(wordData);
+                    if (result.isOk) {
+                        successCount++;
+                    } else {
+                        errorCount++;
+                    }
+                }
+            }
+
+            // Show results
+            let message = `Import complete! Added ${successCount} words.`;
+            if (errorCount > 0) {
+                message += ` ${errorCount} words were skipped (duplicates or errors).`;
+            }
+            
+            document.getElementById('feedback').textContent = message;
+            document.getElementById('feedback').style.color = successCount > 0 ? "#00b894" : "#ff4757";
+
+            // Clear the textarea if successful
+            if (successCount > 0) {
+                bulkInput.value = '';
+                document.getElementById('defaultCategoryInput').value = '';
+            }
+
+            // Hide loading state
+            bulkBtn.disabled = false;
+            bulkBtn.textContent = "Import Words";
+            document.getElementById('loadingIndicator').style.display = 'none';
+        }
+
+        // Clear bulk input
+        function clearBulkInput() {
+            document.getElementById('bulkWordsInput').value = '';
+            document.getElementById('defaultCategoryInput').value = '';
+            document.getElementById('feedback').textContent = "Bulk input cleared.";
+            document.getElementById('feedback').style.color = "#00b894";
+        }
+
+        // Event listeners
+        document.getElementById('addWordForm').addEventListener('submit', addWord);
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', initializeGame);
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'993a59e762cb41e0',t:'MTc2MTMxODEwNC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
+
